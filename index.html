@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Panda Master v9.0 - JuJu Station Update</title>
+    <title>Panda Master v9.0 - JuJu Station</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -52,15 +52,19 @@
                 <div id="u-alert" class="hidden p-5 bg-red-100 text-red-600 rounded-xl mb-4 font-black text-center text-sm uppercase">SĐT này đã sử dụng hôm nay!</div>
 
                 <div id="a-voucher">
-                    <p class="text-[10px] font-black text-slate-400 mb-1 uppercase tracking-widest">Bước 1: Chọn Chương Trình</p>
-                    <p class="text-[9px] text-red-500 italic mb-3 font-medium">* Giảm tối đa 1 triệu/bill. Mỗi người kích hoạt 1 lần.</p>
+                    <p class="text-[10px] font-black text-slate-400 mb-4 uppercase tracking-widest">Bước 1: Chọn Chương Trình</p>
                     
                     <div class="flex flex-col gap-3">
-                        <button onclick="setV(100)" class="w-full p-4 bg-indigo-700 text-white rounded-xl font-black text-xs uppercase shadow-lg border-b-4 border-indigo-900 active:border-b-0 active:translate-y-1 transition-all">
-                             Khai trương JuJu Station
-                        </button>
+                        <div class="space-y-1">
+                            <button onclick="setV(100)" class="w-full p-4 bg-indigo-700 text-white rounded-xl font-black text-xs uppercase shadow-lg border-b-4 border-indigo-900 active:border-b-0 active:translate-y-1 transition-all">
+                                 Khai trương JuJu Station
+                            </button>
+                            <p class="text-[9px] text-red-500 italic px-2 font-medium leading-tight">
+                                * Giảm tối đa 1 triệu/bill. Mỗi người kích hoạt 1 lần.
+                            </p>
+                        </div>
                         
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-2 gap-3 mt-1">
                             <button onclick="setV(40)" class="p-4 bg-orange-600 text-white rounded-xl font-black text-xs uppercase">40% Nhân sự</button>
                             <button onclick="setV(15)" class="p-4 bg-blue-600 text-white rounded-xl font-black text-xs uppercase">15% Gia đình</button>
                         </div>
@@ -100,9 +104,7 @@
     </main>
 
     <script>
-        // Vẫn giữ SCRIPT_URL cũ nếu bạn không đổi file Google Sheets
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWoXTMHtl5tjRQTMeglj0HXkigkuzZdRTxwPs2HePTfzwW8OurmSD80qCwUs7l3FisPQ/exec";
-        
         const BRANCHES = ["PVD Thủ Đức","PVH Q.12","ĐN Q.10","PVD Gò Vấp","Lê Trọng Tấn","Đường số 7","Nguyễn Thị Thập","Nguyễn Hữu Thọ","Hoà Bình","Bản Lẩu Q.10","Juju Bình Thạnh","Juju Gò Vấp","Juju Bình Tân","Hoàng Diệu DL","Trần Phú DL","Gà Đà Lạt","Trạm Đà Lạt","Vũng Tàu"];
         let emps = [], used = [], hist = [], cur = null, selV = "";
 
@@ -116,8 +118,7 @@
                 document.getElementById('st-act').innerText = d.activatedCount;
                 document.getElementById('loader').classList.add('hidden');
             } catch (e) { 
-                console.error(e);
-                alert("Lỗi tải dữ liệu. Vui lòng kiểm tra lại SCRIPT_URL."); 
+                alert("Lỗi tải dữ liệu. Hãy tải lại trang!"); 
                 document.getElementById('loader').classList.add('hidden');
             }
         }
@@ -127,7 +128,7 @@
             let p = document.getElementById('search-phone').value.replace(/\D/g,'');
             if(!p.startsWith('0')) p = '0' + p;
             cur = emps.find(x => x.phone === p);
-            if(!cur) { alert("Số điện thoại này không có trong hệ thống!"); return; }
+            if(!cur) { alert("Số điện thoại này không có trong danh sách Panda!"); return; }
             
             document.getElementById('d-name').innerText = cur.name;
             document.getElementById('d-phone').innerText = cur.phone;
@@ -172,7 +173,7 @@
                 const resultText = await res.text();
                 
                 if (resultText.trim() === "Used") { 
-                    alert("Số điện thoại này đã kích hoạt chương trình hôm nay!"); 
+                    alert("SĐT này đã sử dụng hôm nay!"); 
                     location.reload(); 
                 } else { 
                     document.getElementById('loader').classList.add('hidden'); 
@@ -181,7 +182,7 @@
                     alert("Chúc mừng! Bạn đã kích hoạt thành công ưu đãi " + selV);
                 }
             } catch (e) {
-                alert("Lỗi kết nối máy chủ!");
+                alert("Lỗi máy chủ!");
                 document.getElementById('loader').classList.add('hidden');
             }
         };
@@ -191,7 +192,7 @@
             r.onload = async (e) => {
                 document.getElementById('loader').classList.remove('hidden');
                 await fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify({action:"upload_bill", bill:e.target.result}) });
-                alert("Ghi nhận lịch sử thành công!"); 
+                alert("Hoàn tất ghi nhận lịch sử!"); 
                 location.reload();
             }; 
             if(event.target.files[0]) r.readAsDataURL(event.target.files[0]);
@@ -202,7 +203,7 @@
                 goToView('view-admin'); 
                 renderH(); 
             } else {
-                alert("Mật khẩu không đúng!"); 
+                alert("Sai mật khẩu!"); 
             }
         };
 
